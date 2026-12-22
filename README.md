@@ -15,7 +15,7 @@ Works with Jira Cloud (`*.atlassian.net`), not Server or Data Center.
 # Homebrew (macOS, Linux)
 brew install pisand/tap/jray
 
-# Cargo, from source
+# Cargo, from source (needs Rust 1.100 or newer: `rustup update stable`)
 cargo install jray --locked
 
 # Cargo, prebuilt binary

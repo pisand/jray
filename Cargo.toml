@@ -2,7 +2,7 @@
 name = "jray"
 version = "0.1.0"
 edition = "2024"
-rust-version = "1.88"
+rust-version = "1.100"
 authors = ["pisand"]
 description = "Read-only Jira Cloud CLI with compact output for people and AI agents"
 license = "MIT"

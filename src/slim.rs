@@ -367,6 +367,7 @@ mod tests {
     use serde_json::json;
 
     #[test]
+    #[allow(clippy::field_reassign_with_default)] // a private field rules out struct syntax
     fn story_points_come_from_whichever_field_is_set() {
         let mut map = FieldMap::default();
         map.story_points = vec!["customfield_1".into(), "customfield_2".into()];

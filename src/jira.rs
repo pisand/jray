@@ -1,7 +1,6 @@
 //! The Jira operations behind each command.
 
 use std::io::Read;
-use std::os::unix::fs::{DirBuilderExt, OpenOptionsExt};
 use std::path::PathBuf;
 
 use serde::Serialize;
@@ -11,7 +10,7 @@ use crate::config::{self, Resolved};
 use crate::error::{Error, Kind, Result};
 use crate::fields::{self, FieldMap};
 use crate::http::Client;
-use crate::{jql, slim};
+use crate::{fsutil, jql, slim};
 
 pub struct Ctx {
     pub resolved: Resolved,
@@ -105,9 +104,8 @@ fn is_issue_key(key: &str) -> bool {
 pub fn parse_issue(input: &str) -> Result<(String, Option<String>)> {
     let trimmed = input.trim();
     let (candidate, host) = if trimmed.contains("://") {
-        let key = trimmed.split_once("/browse/").map(|(_, rest)| {
-            rest.split(['/', '?', '#']).next().unwrap_or_default()
-        });
+        let key =
+            trimmed.split_once("/browse/").map(|(_, rest)| rest.split(['/', '?', '#']).next().unwrap_or_default());
         (key.unwrap_or_default(), Some(config::host_of(trimmed)))
     } else {
         (trimmed, None)
@@ -134,10 +132,8 @@ impl Ctx {
         wanted.extend(special.into_iter().flatten().map(String::as_str));
         wanted.extend(map.story_points.iter().map(String::as_str));
         wanted.extend(extra.iter().map(|name| map.id_for(name)));
-        self.client.get(
-            &format!("/rest/api/3/issue/{key}"),
-            &[("fields", wanted.join(",")), ("expand", "names".into())],
-        )
+        self.client
+            .get(&format!("/rest/api/3/issue/{key}"), &[("fields", wanted.join(",")), ("expand", "names".into())])
     }
 
     fn row_fields<'a>(&self, map: &'a FieldMap) -> Vec<&'a str> {
@@ -218,12 +214,8 @@ impl Ctx {
             .into_iter()
             .flatten()
             .map(|column| {
-                let status_ids: Vec<String> = column["statuses"]
-                    .as_array()
-                    .into_iter()
-                    .flatten()
-                    .filter_map(|s| string(&s["id"]))
-                    .collect();
+                let status_ids: Vec<String> =
+                    column["statuses"].as_array().into_iter().flatten().filter_map(|s| string(&s["id"])).collect();
                 Column {
                     name: string(&column["name"]).unwrap_or_default(),
                     status_names: status_ids.iter().filter_map(|id| name_of(id)).collect(),
@@ -319,18 +311,14 @@ impl Ctx {
     pub fn download_attachment(&self, id: u64) -> Result<(PathBuf, u64, Option<String>)> {
         let meta = self.client.get(&format!("/rest/api/3/attachment/{id}"), &[])?;
         let name = safe_filename(meta["filename"].as_str().unwrap_or_default());
-        let (content_type, mut reader) =
-            self.client.download(&format!("/rest/api/3/attachment/content/{id}"))?;
+        let (content_type, mut reader) = self.client.download(&format!("/rest/api/3/attachment/content/{id}"))?;
 
-        let dir = config::cache_dir()
-            .join("attachments")
-            .join(&self.resolved.name)
-            .join(id.to_string());
-        std::fs::DirBuilder::new().recursive(true).mode(0o700).create(&dir)?;
+        let dir = config::cache_dir().join("attachments").join(&self.resolved.name).join(id.to_string());
+        fsutil::private_dir(&dir)?;
         let path = dir.join(&name);
         // Sanitized names never start with a dot, so this cannot collide with a real attachment.
         let tmp = dir.join(format!(".{}.part", std::process::id()));
-        let mut file = std::fs::OpenOptions::new().write(true).create(true).truncate(true).mode(0o600).open(&tmp)?;
+        let mut file = fsutil::private_file().create(true).truncate(true).open(&tmp)?;
         let bytes = copy(&mut reader, &mut file).inspect_err(|_| {
             let _ = std::fs::remove_file(&tmp);
         })?;
@@ -346,16 +334,24 @@ fn copy(reader: &mut impl Read, file: &mut std::fs::File) -> Result<u64> {
 /// The name comes from whoever uploaded the file, so keep nothing that could leave the folder.
 pub fn safe_filename(name: &str) -> String {
     let base = name.rsplit(['/', '\\']).next().unwrap_or_default();
-    let mut clean: String = base
-        .chars()
-        .map(|c| if c.is_alphanumeric() || " ._-()".contains(c) { c } else { '_' })
-        .collect();
+    let mut clean: String =
+        base.chars().map(|c| if c.is_alphanumeric() || " ._-()".contains(c) { c } else { '_' }).collect();
     // Trim from the front so the extension survives.
     while clean.len() > 200 {
         clean.remove(0);
     }
-    let clean = clean.trim_start_matches(['.', ' ']).trim_end();
-    if clean.is_empty() { "file".into() } else { clean.into() }
+    // Windows silently drops trailing dots and spaces, and treats names like NUL.txt as devices.
+    let clean = clean.trim_start_matches(['.', ' ']).trim_end_matches(['.', ' ']);
+    let stem = clean.split('.').next().unwrap_or_default().trim_end().to_ascii_uppercase();
+    let device = matches!(stem.as_str(), "CON" | "PRN" | "AUX" | "NUL")
+        || (stem.len() == 4
+            && (stem.starts_with("COM") || stem.starts_with("LPT"))
+            && stem.ends_with(|c: char| c.is_ascii_digit()));
+    match clean {
+        "" => "file".into(),
+        name if device => format!("_{name}"),
+        name => name.into(),
+    }
 }
 
 pub fn find_column<'a>(config: &'a BoardConfig, wanted: &str) -> Result<&'a Column> {
@@ -394,6 +390,8 @@ mod tests {
         assert_eq!(safe_filename("../../.zshrc"), "zshrc");
         assert_eq!(safe_filename("a\\b\\c\n.pdf"), "c_.pdf");
         assert_eq!(safe_filename(".."), "file");
+        assert_eq!(safe_filename("nul.txt"), "_nul.txt");
+        assert_eq!(safe_filename("report. . "), "report");
         assert!(safe_filename(&format!("{}.png", "é".repeat(300))).ends_with(".png"));
     }
 }

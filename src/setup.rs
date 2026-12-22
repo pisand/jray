@@ -121,11 +121,7 @@ pub fn link(profile: &str, project: Option<String>, board: Option<u64>, global: 
 pub fn unlink(global: bool) -> Result<String> {
     let path = config::config_path();
     let mut file = Config::load(&path)?;
-    let removed = if global {
-        file.default.take().is_some()
-    } else {
-        file.links.remove(&current_dir()?).is_some()
-    };
+    let removed = if global { file.default.take().is_some() } else { file.links.remove(&current_dir()?).is_some() };
     if !removed {
         return Err(Error::config("Nothing is linked here.").hint("`jray auth list` shows all links."));
     }

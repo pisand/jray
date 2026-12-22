@@ -112,8 +112,7 @@ pub fn build(filters: &Filters) -> Result<String> {
     if let Some(v) = &filters.status_category {
         clauses.push(format!("statusCategory = {}", quote(v)));
     }
-    for (field, values) in
-        [("issuetype", &filters.kind), ("labels", &filters.label), ("component", &filters.component)]
+    for (field, values) in [("issuetype", &filters.kind), ("labels", &filters.label), ("component", &filters.component)]
     {
         if !values.is_empty() {
             clauses.push(format!("{field} IN {}", quote_list(values)));

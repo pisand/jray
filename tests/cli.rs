@@ -72,12 +72,16 @@ impl Sandbox {
         let dir = std::env::temp_dir().join(format!("jray-test-{name}-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).unwrap();
-        Sandbox(dir.canonicalize().unwrap())
+        Sandbox(dir)
     }
 
     fn command(&self, cwd: &Path, args: &[&str]) -> Command {
         let mut command = Command::new(env!("CARGO_BIN_EXE_jray"));
-        command.args(args).current_dir(cwd).env_clear().env("HOME", &self.0);
+        command.args(args).current_dir(cwd).env_clear().env("HOME", &self.0).env("USERPROFILE", &self.0);
+        // Windows cannot open sockets without it.
+        if let Some(root) = std::env::var_os("SYSTEMROOT") {
+            command.env("SYSTEMROOT", root);
+        }
         command
     }
 
@@ -182,7 +186,8 @@ fn attachments_stay_in_the_cache_and_credentials_stay_on_jira() {
     let (base, log) = serve(Some(media));
     let sandbox = Sandbox::new("attachment");
     let out = stdout(&sandbox.env_run(&base, &["attachment", "download", "10001"]));
-    let path = sandbox.0.join(".cache/jray/attachments/env/10001/design.pdf");
+    let parts = [".cache", "jray", "attachments", "env", "10001", "design.pdf"];
+    let path = parts.iter().fold(sandbox.0.clone(), |path, part| path.join(part));
     assert!(out.contains(path.to_str().unwrap()), "{out}");
     assert_eq!(std::fs::read(path).unwrap(), b"PDF");
     assert!(log.lock().unwrap()[0].to_lowercase().contains("authorization: basic"));

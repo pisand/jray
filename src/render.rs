@@ -28,10 +28,8 @@ fn table(headers: &[&str], rows: Vec<Vec<String>>) -> String {
     if rows.is_empty() {
         return "_No results._".into();
     }
-    let mut lines = vec![
-        format!("| {} |", headers.join(" | ")),
-        format!("| {} |", vec!["---"; headers.len()].join(" | ")),
-    ];
+    let mut lines =
+        vec![format!("| {} |", headers.join(" | ")), format!("| {} |", vec!["---"; headers.len()].join(" | "))];
     lines.extend(rows.iter().map(|r| format!("| {} |", r.join(" | "))));
     lines.join("\n")
 }
@@ -163,9 +161,7 @@ pub fn boards(boards: &[Board]) -> String {
         &["ID", "Name", "Type", "Project"],
         boards
             .iter()
-            .map(|b| {
-                vec![b.id.to_string(), cell(Some(&b.name)), cell(Some(&b.kind)), cell(b.project_key.as_deref())]
-            })
+            .map(|b| vec![b.id.to_string(), cell(Some(&b.name)), cell(Some(&b.kind)), cell(b.project_key.as_deref())])
             .collect(),
     )
 }
@@ -179,13 +175,7 @@ pub fn board_config(config: &BoardConfig) -> String {
             vec![cell(Some(&c.name)), cell(Some(&statuses.join(", ")))]
         })
         .collect();
-    format!(
-        "# Board {} — {} ({})\n\n{}",
-        config.id,
-        config.name,
-        config.kind,
-        table(&["Column", "Statuses"], rows)
-    )
+    format!("# Board {} — {} ({})\n\n{}", config.id, config.name, config.kind, table(&["Column", "Statuses"], rows))
 }
 
 pub fn sprints(sprints: &[Sprint]) -> String {

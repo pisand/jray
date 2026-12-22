@@ -3,12 +3,12 @@
 
 use std::collections::BTreeMap;
 use std::io::Write;
-use std::os::unix::fs::{DirBuilderExt, OpenOptionsExt};
 use std::path::{Path, PathBuf};
 
 use serde::{Deserialize, Serialize};
 
 use crate::error::{Error, Result};
+use crate::fsutil;
 
 #[derive(Serialize, Deserialize, Clone, Debug)]
 #[serde(rename_all = "camelCase")]
@@ -65,7 +65,7 @@ fn dir_from(var: &str, fallback: &str) -> PathBuf {
 }
 
 pub fn home() -> PathBuf {
-    std::env::var_os("HOME").map(PathBuf::from).unwrap_or_default()
+    std::env::home_dir().unwrap_or_default()
 }
 
 pub fn config_path() -> PathBuf {
@@ -95,9 +95,7 @@ pub fn normalize_base_url(value: &str) -> Result<String> {
 }
 
 pub fn valid_profile_name(name: &str) -> Result<()> {
-    let ok = !name.is_empty()
-        && name != ENV
-        && name.chars().all(|c| c.is_ascii_alphanumeric() || c == '-' || c == '_');
+    let ok = !name.is_empty() && name != ENV && name.chars().all(|c| c.is_ascii_alphanumeric() || c == '-' || c == '_');
     if ok {
         Ok(())
     } else {
@@ -140,11 +138,11 @@ impl Config {
 
     pub fn save(&self, path: &Path) -> Result<()> {
         if let Some(dir) = path.parent() {
-            std::fs::DirBuilder::new().recursive(true).mode(0o700).create(dir)?;
+            fsutil::private_dir(dir)?;
         }
         let tmp = path.with_extension(format!("{}.tmp", std::process::id()));
         let text = serde_json::to_string_pretty(self).map_err(|e| Error::config(e.to_string()))?;
-        let mut file = std::fs::OpenOptions::new().write(true).create_new(true).mode(0o600).open(&tmp)?;
+        let mut file = fsutil::private_file().create_new(true).open(&tmp)?;
         file.write_all(format!("{text}\n").as_bytes())?;
         std::fs::rename(tmp, path)?;
         Ok(())
@@ -163,12 +161,9 @@ impl Config {
 /// Precedence: browse-URL host > `--profile` > directory link > environment > default > only profile.
 pub fn resolve(config: &Config, env: &Env, flag: Option<&str>, url_host: Option<&str>, cwd: &Path) -> Result<Resolved> {
     let link = config.link_for(cwd);
-    let get = |name: &str| -> Option<&Profile> {
-        if name == ENV { env.profile.as_ref() } else { config.profiles.get(name) }
-    };
-    let matches_host = |name: &str| {
-        url_host.is_none_or(|host| get(name).is_some_and(|p| host_of(&p.base_url) == host))
-    };
+    let get =
+        |name: &str| -> Option<&Profile> { if name == ENV { env.profile.as_ref() } else { config.profiles.get(name) } };
+    let matches_host = |name: &str| url_host.is_none_or(|host| get(name).is_some_and(|p| host_of(&p.base_url) == host));
 
     let mut preferred: Vec<(&str, String)> = Vec::new();
     if let Some((dir, link)) = link {
@@ -200,12 +195,14 @@ pub fn resolve(config: &Config, env: &Env, flag: Option<&str>, url_host: Option<
             match found.as_slice() {
                 [only] => (only.to_string(), "URL host".to_string()),
                 [] => {
-                    return Err(Error::config(format!("No profile for {host}."))
-                        .hint("Add one with `jray auth add <name>`."));
+                    return Err(
+                        Error::config(format!("No profile for {host}.")).hint("Add one with `jray auth add <name>`.")
+                    );
                 }
                 _ => {
-                    return Err(Error::config(format!("Several profiles use {host}."))
-                        .hint("Choose one with --profile."));
+                    return Err(
+                        Error::config(format!("Several profiles use {host}.")).hint("Choose one with --profile.")
+                    );
                 }
             }
         }
@@ -215,9 +212,8 @@ pub fn resolve(config: &Config, env: &Env, flag: Option<&str>, url_host: Option<
         match config.profiles.len() {
             1 => (config.profiles.keys().next().cloned().unwrap_or_default(), "only profile".into()),
             0 => {
-                return Err(Error::config("No Jira credentials found.").hint(
-                    "Run `jray auth add <name>`, or set JIRA_BASE_URL, JIRA_EMAIL and JIRA_API_TOKEN.",
-                ));
+                return Err(Error::config("No Jira credentials found.")
+                    .hint("Run `jray auth add <name>`, or set JIRA_BASE_URL, JIRA_EMAIL and JIRA_API_TOKEN."));
             }
             _ => {
                 return Err(Error::config("Several profiles exist and this folder is not linked to one.")

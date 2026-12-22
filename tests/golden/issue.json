@@ -1,0 +1,79 @@
+{
+  "key": "DEV-1234",
+  "url": "{BASE}/browse/DEV-1234",
+  "summary": "Ship the useful feature",
+  "type": "Story",
+  "status": "In Progress",
+  "labels": [
+    "mobile",
+    "urgent"
+  ],
+  "components": [
+    "Checkout"
+  ],
+  "fixVersions": [
+    "2.0"
+  ],
+  "customFields": {
+    "Customer Impact": "High"
+  },
+  "subtasks": [
+    {
+      "key": "DEV-1235",
+      "summary": "Write copy",
+      "status": "To Do",
+      "url": "{BASE}/browse/DEV-1235"
+    }
+  ],
+  "links": [
+    {
+      "type": "blocks",
+      "key": "DEV-9",
+      "summary": "Release",
+      "status": "To Do"
+    },
+    {
+      "type": "is blocked by",
+      "key": "DEV-8",
+      "summary": "API"
+    }
+  ],
+  "comments": [
+    {
+      "author": "Old",
+      "created": "2026-01-01T10:00:00.000+0100",
+      "body": "first"
+    },
+    {
+      "author": "New",
+      "created": "2026-01-03T10:00:00.000+0100",
+      "body": "#### Note"
+    }
+  ],
+  "attachments": [
+    {
+      "id": "10001",
+      "filename": "../../design.pdf",
+      "mimeType": "application/pdf",
+      "size": 3
+    }
+  ],
+  "statusCategory": "In Progress",
+  "priority": "High",
+  "assignee": "Ada Lovelace",
+  "reporter": "Grace Hopper",
+  "created": "2026-01-01T10:00:00.000+0100",
+  "updated": "2026-01-02T10:00:00.000+0100",
+  "duedate": "2026-02-01",
+  "resolution": "Done",
+  "description": "### Goal\n\nMake **it** work, see [docs]({BASE}/wiki/x)\n@QA on 2024-07-02\n\n- Criteria\n  3. a\\_b \\[x\\]\n\n```ts\nconst ok = true;\n```\n\n> **Warning**\n> Careful\n\n| K |\n| --- |\n| a\\|b |",
+  "parent": {
+    "key": "DEV-1000",
+    "summary": "Checkout epic"
+  },
+  "epic": {
+    "key": "DEV-1000"
+  },
+  "sprint": "Sprint 12",
+  "storyPoints": 5
+}

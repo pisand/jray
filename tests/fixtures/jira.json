@@ -1,0 +1,76 @@
+{
+  "GET /rest/api/3/myself": {"accountId": "abc123", "displayName": "Ada Lovelace", "emailAddress": "ada@example.com"},
+  "GET /rest/api/3/field": [
+    {"id": "summary", "name": "Summary", "custom": false},
+    {"id": "customfield_10020", "name": "Sprint", "custom": true, "schema": {"custom": "com.pyxis.greenhopper.jira:gh-sprint"}},
+    {"id": "customfield_10021", "name": "Story Points", "custom": true},
+    {"id": "customfield_10022", "name": "Epic Link", "custom": true, "schema": {"custom": "com.pyxis.greenhopper.jira:gh-epic-link"}},
+    {"id": "customfield_10024", "name": "Customer Impact", "custom": true}
+  ],
+  "GET /rest/api/3/issue/DEV-1234": {
+    "key": "DEV-1234",
+    "fields": {
+      "summary": "Ship the useful feature",
+      "issuetype": {"name": "Story"},
+      "status": {"name": "In Progress", "statusCategory": {"name": "In Progress"}},
+      "priority": {"name": "High"},
+      "assignee": {"displayName": "Ada Lovelace"},
+      "reporter": {"displayName": "Grace Hopper"},
+      "labels": ["mobile", "urgent"],
+      "components": [{"name": "Checkout"}],
+      "fixVersions": [{"name": "2.0"}],
+      "resolution": {"name": "Done"},
+      "created": "2026-01-01T10:00:00.000+0100",
+      "updated": "2026-01-02T10:00:00.000+0100",
+      "duedate": "2026-02-01",
+      "customfield_10020": [{"name": "Sprint 11", "state": "closed"}, {"name": "Sprint 12", "state": "active"}],
+      "customfield_10021": 5.0,
+      "customfield_10022": "DEV-1000",
+      "customfield_10024": {"value": "High"},
+      "parent": {"key": "DEV-1000", "fields": {"summary": "Checkout epic", "issuetype": {"name": "Epic"}}},
+      "subtasks": [{"key": "DEV-1235", "fields": {"summary": "Write copy", "status": {"name": "To Do"}}}],
+      "issuelinks": [
+        {"type": {"outward": "blocks", "inward": "is blocked by"}, "outwardIssue": {"key": "DEV-9", "fields": {"summary": "Release", "status": {"name": "To Do"}}}},
+        {"type": {"outward": "blocks", "inward": "is blocked by"}, "inwardIssue": {"key": "DEV-8", "fields": {"summary": "API"}}}
+      ],
+      "attachment": [{"id": "10001", "filename": "../../design.pdf", "mimeType": "application/pdf", "size": 3}],
+      "description": {"type": "doc", "version": 1, "content": [
+        {"type": "heading", "attrs": {"level": 1}, "content": [{"type": "text", "text": "Goal"}]},
+        {"type": "paragraph", "content": [
+          {"type": "text", "text": "Make "},
+          {"type": "text", "text": "it", "marks": [{"type": "strong"}]},
+          {"type": "text", "text": " work, see "},
+          {"type": "text", "text": "docs", "marks": [{"type": "link", "attrs": {"href": "/wiki/x"}}]},
+          {"type": "hardBreak"},
+          {"type": "mention", "attrs": {"text": "@QA"}},
+          {"type": "text", "text": " on "},
+          {"type": "date", "attrs": {"timestamp": "1719878400000"}}
+        ]},
+        {"type": "bulletList", "content": [{"type": "listItem", "content": [
+          {"type": "paragraph", "content": [{"type": "text", "text": "Criteria"}]},
+          {"type": "orderedList", "attrs": {"order": 3}, "content": [{"type": "listItem", "content": [{"type": "paragraph", "content": [{"type": "text", "text": "a_b [x]"}]}]}]}
+        ]}]},
+        {"type": "codeBlock", "attrs": {"language": "ts"}, "content": [{"type": "text", "text": "const ok = true;"}]},
+        {"type": "panel", "attrs": {"panelType": "warning"}, "content": [{"type": "paragraph", "content": [{"type": "text", "text": "Careful"}]}]},
+        {"type": "table", "content": [
+          {"type": "tableRow", "content": [{"type": "tableHeader", "content": [{"type": "paragraph", "content": [{"type": "text", "text": "K"}]}]}]},
+          {"type": "tableRow", "content": [{"type": "tableCell", "content": [{"type": "paragraph", "content": [{"type": "text", "text": "a|b"}]}]}]}
+        ]}
+      ]},
+      "comment": {"comments": [
+        {"author": {"displayName": "Old"}, "created": "2026-01-01T10:00:00.000+0100", "body": {"type": "doc", "content": [{"type": "paragraph", "content": [{"type": "text", "text": "first"}]}]}},
+        {"author": {"displayName": "New"}, "created": "2026-01-03T10:00:00.000+0100", "body": {"type": "doc", "content": [{"type": "heading", "attrs": {"level": 2}, "content": [{"type": "text", "text": "Note"}]}]}}
+      ]}
+    }
+  },
+  "POST /rest/api/3/search/jql": {"isLast": true, "issues": [
+    {"key": "DEV-1", "fields": {"summary": "Cart | stock", "issuetype": {"name": "Bug"}, "status": {"name": "To Do"}, "assignee": {"displayName": "Ada"}, "labels": [], "updated": "2026-01-02T10:00:00.000+0100", "customfield_10021": 3}},
+    {"key": "DEV-2", "fields": {"summary": "Retry", "issuetype": {"name": "Story"}, "status": {"name": "To Do"}, "labels": ["a"]}}
+  ]},
+  "GET /rest/agile/1.0/board": {"isLast": true, "values": [{"id": 77, "name": "DEV board", "type": "scrum", "location": {"projectKey": "DEV", "projectName": "Development"}}]},
+  "GET /rest/agile/1.0/board/77/configuration": {"id": 77, "name": "DEV board", "type": "scrum", "filter": {"id": "1"}, "estimation": {"field": {"displayName": "Story Points"}}, "columnConfig": {"columns": [{"name": "To Do", "statuses": [{"id": "1"}]}, {"name": "Done", "statuses": [{"id": "3"}]}]}},
+  "GET /rest/api/3/status": [{"id": "1", "name": "To Do"}, {"id": "3", "name": "Done"}],
+  "GET /rest/agile/1.0/board/77/issue": {"startAt": 0, "maxResults": 50, "total": 1, "issues": [{"key": "DEV-1", "fields": {"summary": "Cart", "issuetype": {"name": "Bug"}, "status": {"name": "To Do"}, "labels": []}}]},
+  "GET /rest/agile/1.0/board/77/sprint": {"isLast": true, "values": [{"id": 5, "name": "Sprint 12", "state": "active", "startDate": "2026-01-01T09:00:00.000Z", "endDate": "2026-01-15T09:00:00.000Z", "goal": "Ship", "originBoardId": 77}]},
+  "GET /rest/agile/1.0/sprint/5/issue": {"total": 1, "issues": [{"key": "DEV-2", "fields": {"summary": "Retry", "issuetype": {"name": "Story"}, "status": {"name": "To Do"}, "labels": []}}]}
+}

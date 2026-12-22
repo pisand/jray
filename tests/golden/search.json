@@ -1,0 +1,26 @@
+{
+  "issues": [
+    {
+      "key": "DEV-1",
+      "summary": "Cart | stock",
+      "type": "Bug",
+      "status": "To Do",
+      "labels": [],
+      "url": "{BASE}/browse/DEV-1",
+      "assignee": "Ada",
+      "updated": "2026-01-02T10:00:00.000+0100",
+      "storyPoints": 3
+    },
+    {
+      "key": "DEV-2",
+      "summary": "Retry",
+      "type": "Story",
+      "status": "To Do",
+      "labels": [
+        "a"
+      ],
+      "url": "{BASE}/browse/DEV-2"
+    }
+  ],
+  "jql": "project = \"DEV\" AND status IN (\"To Do\", \"Done\") ORDER BY updated DESC"
+}

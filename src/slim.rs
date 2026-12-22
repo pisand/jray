@@ -9,9 +9,25 @@ use crate::fields::FieldMap;
 pub const ROW_FIELDS: [&str; 7] = ["summary", "status", "issuetype", "assignee", "priority", "labels", "updated"];
 
 pub const DETAIL_FIELDS: [&str; 19] = [
-    "summary", "status", "issuetype", "assignee", "reporter", "priority", "labels", "components",
-    "fixVersions", "created", "updated", "duedate", "resolution", "description", "parent",
-    "subtasks", "issuelinks", "comment", "attachment",
+    "summary",
+    "status",
+    "issuetype",
+    "assignee",
+    "reporter",
+    "priority",
+    "labels",
+    "components",
+    "fixVersions",
+    "created",
+    "updated",
+    "duedate",
+    "resolution",
+    "description",
+    "parent",
+    "subtasks",
+    "issuelinks",
+    "comment",
+    "attachment",
 ];
 
 #[derive(Serialize, Debug)]
@@ -303,9 +319,7 @@ pub fn issue(raw: &Value, base_url: &str, map: &FieldMap, max_comments: usize) -
     let epic_link = map.epic_link.as_deref().and_then(|id| string(&fields[id]));
     let epic = match epic_link {
         Some(key) => Some(Linked { relation: None, key, summary: None, status: None, url: None }),
-        None if name(&fields["parent"]["fields"]["issuetype"])
-            .is_some_and(|t| t.to_lowercase().contains("epic")) =>
-        {
+        None if name(&fields["parent"]["fields"]["issuetype"]).is_some_and(|t| t.to_lowercase().contains("epic")) => {
             parent.as_ref().map(|p| Linked {
                 relation: None,
                 key: p.key.clone(),
@@ -316,11 +330,8 @@ pub fn issue(raw: &Value, base_url: &str, map: &FieldMap, max_comments: usize) -
         }
         None => None,
     };
-    let description = adf::to_markdown(
-        &fields["description"],
-        base_url,
-        adf::heading_offset(&fields["description"], 3),
-    );
+    let description =
+        adf::to_markdown(&fields["description"], base_url, adf::heading_offset(&fields["description"], 3));
 
     Issue {
         url: browse(base_url, &key),

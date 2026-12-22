@@ -2,7 +2,6 @@
 
 use std::collections::HashMap;
 use std::io::Write;
-use std::os::unix::fs::{DirBuilderExt, OpenOptionsExt};
 use std::path::PathBuf;
 use std::time::Duration;
 
@@ -10,6 +9,7 @@ use serde_json::Value;
 
 use crate::config;
 use crate::error::Result;
+use crate::fsutil;
 use crate::http::Client;
 
 const TTL: Duration = Duration::from_secs(24 * 60 * 60);
@@ -78,9 +78,7 @@ pub fn load(client: &Client, account: &str, wanted: &[String]) -> Result<FieldMa
         .ok()
         .and_then(|t| t.elapsed().ok())
         .is_some_and(|age| age < TTL);
-    if fresh
-        && let Some(list) = std::fs::read(&path).ok().and_then(|b| serde_json::from_slice(&b).ok())
-    {
+    if fresh && let Some(list) = std::fs::read(&path).ok().and_then(|b| serde_json::from_slice(&b).ok()) {
         let map = FieldMap::parse(&list);
         if wanted.iter().all(|w| map.knows(w)) {
             return Ok(map);
@@ -94,10 +92,10 @@ pub fn load(client: &Client, account: &str, wanted: &[String]) -> Result<FieldMa
 
 fn write_cache(path: &std::path::Path, list: &Value) -> std::io::Result<()> {
     if let Some(dir) = path.parent() {
-        std::fs::DirBuilder::new().recursive(true).mode(0o700).create(dir)?;
+        fsutil::private_dir(dir)?;
     }
     let tmp = path.with_extension(format!("{}.tmp", std::process::id()));
-    let mut file = std::fs::OpenOptions::new().write(true).create(true).truncate(true).mode(0o600).open(&tmp)?;
+    let mut file = fsutil::private_file().create(true).truncate(true).open(&tmp)?;
     file.write_all(list.to_string().as_bytes())?;
     std::fs::rename(tmp, path)
 }

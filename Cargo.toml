@@ -2,8 +2,15 @@
 name = "jray"
 version = "0.1.0"
 edition = "2024"
-description = "Read-only Jira CLI for people and AI agents"
-publish = false
+rust-version = "1.88"
+authors = ["pisand"]
+description = "Read-only Jira Cloud CLI with compact output for people and AI agents"
+license = "MIT"
+repository = "https://github.com/pisand/jray"
+readme = "README.md"
+keywords = ["jira", "cli", "atlassian", "ai-agents", "llm"]
+categories = ["command-line-utilities", "development-tools"]
+exclude = [".github", "scripts"]
 
 [dependencies]
 base64 = "0.23.1"
@@ -12,3 +19,10 @@ rpassword = "7.5.5"
 serde = { version = "1.0.230", features = ["derive"] }
 serde_json = { version = "1.0.157", features = ["preserve_order"] }
 ureq = { version = "3.6.0", features = ["platform-verifier"] }
+
+[profile.release]
+opt-level = "z"
+lto = true
+codegen-units = 1
+strip = "symbols"
+panic = "abort"

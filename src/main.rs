@@ -2,6 +2,7 @@ mod adf;
 mod config;
 mod error;
 mod fields;
+mod fsutil;
 mod http;
 mod jira;
 mod jql;
@@ -313,9 +314,7 @@ fn run(cli: Cli) -> Result<()> {
         Command::Auth(Auth::Add { name }) => setup::auth_add(&name)?,
         Command::Auth(Auth::List) => print(&setup::auth_list()?),
         Command::Auth(Auth::Remove { name }) => print(&setup::auth_remove(&name)?),
-        Command::Link { profile, project, board, global } => {
-            print(&setup::link(&profile, project, board, global)?)
-        }
+        Command::Link { profile, project, board, global } => print(&setup::link(&profile, project, board, global)?),
         Command::Unlink { global } => print(&setup::unlink(global)?),
         Command::Skill(SkillCommand::Install) => print(&setup::skill_install()?),
         Command::Doctor => doctor(&global)?,
@@ -333,9 +332,7 @@ fn run(cli: Cli) -> Result<()> {
         Command::Attachment(AttachmentCommand::Download { id }) => {
             let (path, bytes, content_type) = context(&global, None)?.download_attachment(id)?;
             let payload = json!({"id": id.to_string(), "path": path, "bytes": bytes, "contentType": content_type});
-            emit(&global, &payload, || {
-                format!("Downloaded attachment {id} to {} ({bytes} bytes).", path.display())
-            })?;
+            emit(&global, &payload, || format!("Downloaded attachment {id} to {} ({bytes} bytes).", path.display()))?;
         }
         Command::Search(args) => filtered_search(&global, *args)?,
         Command::Jql { query } => search(&global, &context(&global, None)?, query)?,
@@ -344,9 +341,7 @@ fn run(cli: Cli) -> Result<()> {
             let ctx = context(&global, None)?;
             let id = board_id(board, &ctx)?;
             let sprints = ctx.sprints(id, state.as_deref(), global.limit)?;
-            emit(&global, &sprints, || {
-                format!("# Sprints on board {id}\n\n{}", render::sprints(&sprints))
-            })?;
+            emit(&global, &sprints, || format!("# Sprints on board {id}\n\n{}", render::sprints(&sprints)))?;
         }
         Command::Sprint(SprintCommand::Issues { sprint, assignee, jql }) => {
             let ctx = context(&global, None)?;
@@ -371,14 +366,8 @@ fn board(global: &Global, command: BoardCommand) -> Result<()> {
         }
         BoardCommand::Issues { board, column, assignee, jql, backlog } => {
             let id = board_id(board, &ctx)?;
-            let result = ctx.board_issues(
-                id,
-                column.as_deref(),
-                assignee.as_deref(),
-                jql.as_deref(),
-                backlog,
-                global.limit,
-            )?;
+            let result =
+                ctx.board_issues(id, column.as_deref(), assignee.as_deref(), jql.as_deref(), backlog, global.limit)?;
             let suffix = match &column {
                 Some(column) => format!(" — {column}"),
                 None if backlog => " backlog".into(),

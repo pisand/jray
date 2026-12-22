@@ -35,8 +35,8 @@ impl Client {
             .tls_config(TlsConfig::builder().root_certs(RootCerts::PlatformVerifier).build())
             .build()
             .into();
-        let basic = base64::engine::general_purpose::STANDARD
-            .encode(format!("{}:{}", profile.email, profile.api_token));
+        let basic =
+            base64::engine::general_purpose::STANDARD.encode(format!("{}:{}", profile.email, profile.api_token));
         Client {
             agent,
             base_url: profile.base_url.clone(),
@@ -176,16 +176,19 @@ impl Client {
 
     pub fn download(&self, path: &str) -> Result<(Option<String>, impl std::io::Read + use<>)> {
         let response = self.send(path, &[], None)?;
-        let content_type = response
-            .headers()
-            .get("content-type")
-            .and_then(|v| v.to_str().ok())
-            .map(String::from);
+        let content_type = response.headers().get("content-type").and_then(|v| v.to_str().ok()).map(String::from);
         Ok((content_type, response.into_body().into_reader()))
     }
 
     /// Classic `startAt` paging used by the Agile API. Returns items and Jira's total, if given.
-    pub fn paginate(&self, path: &str, query: &Query, key: &str, limit: usize, all: bool) -> Result<(Vec<Value>, Option<u64>)> {
+    pub fn paginate(
+        &self,
+        path: &str,
+        query: &Query,
+        key: &str,
+        limit: usize,
+        all: bool,
+    ) -> Result<(Vec<Value>, Option<u64>)> {
         let mut items: Vec<Value> = Vec::new();
         let mut start = 0;
         loop {

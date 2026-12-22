@@ -120,8 +120,7 @@ fn render(node: &Value, ctx: Ctx) -> String {
         }
         "table" => table(node, c),
         "mediaGroup" | "mediaSingle" => {
-            let parts: Vec<String> =
-                content(node).iter().map(|n| render(n, c)).filter(|s| !s.is_empty()).collect();
+            let parts: Vec<String> = content(node).iter().map(|n| render(n, c)).filter(|s| !s.is_empty()).collect();
             if parts.is_empty() { media(node) } else { parts.join("\n") }
         }
         "media" => media(node),

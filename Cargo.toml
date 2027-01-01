@@ -15,7 +15,7 @@ exclude = [".github", "scripts"]
 [dependencies]
 base64 = "0.23.1"
 clap = { version = "4.6.10", features = ["derive"] }
-rpassword = "7.5.5"
+rpassword = "8.0.0"
 serde = { version = "1.0.230", features = ["derive"] }
 serde_json = { version = "1.0.157", features = ["preserve_order"] }
 ureq = { version = "3.6.0", features = ["platform-verifier"] }
